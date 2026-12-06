@@ -2,6 +2,7 @@
 function drawDreamTileDepth(level,obj,r,c){
   if(['surf_runner','mind_manifest','vision_hangman','car_runner','tile_light_up','drop_catch'].includes(level.type)||level.title.includes('Eye Test'))return;
   const n=game.fixedTileSize,x=obj.x,y=obj.y;
+  ctx.save();
   if(obj.char==='#'){
     ctx.fillStyle='rgba(0,0,0,.23)';ctx.fillRect(x+2,y+5,n-2,n-3);
     ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+2,y+1,n-4,3);
@@ -11,6 +12,7 @@ function drawDreamTileDepth(level,obj,r,c){
     ctx.fillStyle='rgba(255,255,255,.055)';ctx.fillRect(x+((r*13+c*7)%Math.max(1,n-5)),y+((r*7+c*11)%Math.max(1,n-4)),3,2);
     ctx.fillStyle='rgba(0,0,0,.05)';ctx.fillRect(x,y+n-1,n,1);
   }
+  ctx.restore();
 }
 function drawDreamAtmosphere(){
   if(!canvas.width||!canvas.height)return;

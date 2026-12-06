@@ -79,8 +79,7 @@
             ctx.fillStyle = capeColor; ctx.beginPath(); ctx.moveTo(20, 5); ctx.lineTo(25, 25); ctx.lineTo(15, 25); ctx.fill(); 
             ctx.beginPath(); ctx.moveTo(44, 5); ctx.lineTo(49, 25); ctx.lineTo(39, 25); ctx.fill(); 
             ctx.fillStyle = capeColor; ctx.fillRect(18, 20, 28, 20);
-            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(22, 28); ctx.lineTo(28, 32); ctx.lineTo(22, 32); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(42, 28); ctx.lineTo(36, 32); ctx.lineTo(42, 32); ctx.fill();
+
             ctx.fillStyle = skinTone; ctx.fillRect(26, 34, 12, 6);
             ctx.fillStyle = suitColor; ctx.fillRect(14, 45, 36, 40);
             ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(32, 55, 10, 5, 0, 0, Math.PI*2); ctx.fill();
@@ -201,13 +200,12 @@
 
             ctx.globalCompositeOperation = 'source-over'; 
             
-            if (player.outfit !== 'car') {
-                ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(255, 255, 255, 0.15)'; ctx.beginPath(); ctx.arc(player.x + player.width/2, player.y + player.height/2, 30, 0, Math.PI*2); ctx.fill(); ctx.restore();
-            }
+            // Contact shadow provides grounding without washing out the sprite.
 
             // Draw player with scaling
             ctx.translate(player.x + player.width/2, player.y + player.height/2);
             ctx.scale(player.scale, player.scale);
+            ctx.imageSmoothingEnabled = false;
             ctx.drawImage(frame, -player.width/2, -player.height/2, player.width, player.height);
             ctx.restore();
             

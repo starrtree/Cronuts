@@ -47,7 +47,7 @@
             bindBtn('lucidTouchButton', 'touch'); bindBtn('dashButton', 'dash');
 
             window.addEventListener('keydown', (e) => {
-                if (!document.getElementById('dreamWardrobe').classList.contains('hidden')) return;
+                if (!document.getElementById('dreamWardrobe').classList.contains('hidden') || e.target.closest?.('.dream-wardrobe-button')) return;
                 if (document.activeElement === magicCodeInput) {
                     if (e.key === 'Escape') { e.preventDefault(); closeMagicCodeModal(); }
                     return;

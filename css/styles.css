@@ -52,7 +52,7 @@
 
 /* Dream Closet and pixel depth */
 #gameCanvas,#titleCanvas,.dream-skin canvas { image-rendering:pixelated; }
-#dreamWardrobe {z-index:55;pointer-events:auto;background:radial-gradient(ellipse at top,#352348,#11101c 70%);justify-content:flex-start;overflow:auto;touch-action:pan-y;padding:clamp(12px,3vw,24px);gap:10px;}
+#dreamWardrobe {z-index:55;pointer-events:auto;background:radial-gradient(ellipse at top,#352348,#11101c 70%);justify-content:flex-start;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:clamp(12px,3vw,24px);gap:10px;}
 #dreamWardrobe h1{margin:0;font-size:clamp(1.4rem,4vw,2.1rem);color:#f4d6a2;letter-spacing:2px}
 #dreamWardrobe p{margin:0;color:#c5b7d4;font-size:.8rem}
 #dreamWardrobeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,640px);}

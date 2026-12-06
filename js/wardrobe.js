@@ -77,5 +77,5 @@ function initDreamWardrobe(){
   function shut(){panel.classList.add('hidden');opener?.focus();}
   for(const id of ['dreamWardrobeTitle','dreamWardrobePause'])document.getElementById(id).addEventListener('click',e=>{opener=e.currentTarget;render();panel.classList.remove('hidden');close.focus();});
   close.addEventListener('click',shut);
-  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();shut();} if(e.key==='Tab'){const buttons=[...panel.querySelectorAll('button')],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut();} if(e.key==='Tab'){const buttons=[...panel.querySelectorAll('button')],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 }
