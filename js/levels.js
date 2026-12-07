@@ -163,9 +163,9 @@
             },
             {
                 title: "Dream 12: Crazy Driver",
-                objective: "Drive against the Crazy Mamas! Reach the 🏁.",
+                objective: "Dodge traffic and cross the checkered finish line in any lane.",
                 lyric: "Even though I would kill for her, that woman still drive me crazy...",
-                type: 'car_runner', target: 'X', outfit: 'car', danger: 'M', hint: "Avoid the oncoming drivers! Hit Mamas = Spin out!", backgroundColor: '#333333',
+                type: 'car_runner', target: 'X', outfit: 'car', danger: 'M', hint: "Steer around cars, police and roadblocks. Cross the checkered line in any lane; no interaction needed.", backgroundColor: '#333333', courseHeight: 48, finishRow: 2,
                 map: ["|...:...:...:...|","|...:..X:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...:...:...|","|...:...: P :...|","|...:...:...:...|"],
                 worldData: [
                      { x: 3, y: 1, char: 'Z', display: '🏁' }, { x: 2, y: 1, char: 'Z', display: '🌠' }, { x: 4, y: 1, char: 'Z', display: '💃🏾' }, { x: 5, y: 1, char: 'Z', display: '💎' }, { x: 3, y: 1, char: 'X', isInteractable: true, display: ' ', trueForm: 'X' },
@@ -179,7 +179,7 @@
                 title: "Dream 13: Lost Vision",
                 objective: "Cut through the static and spell VISION before darkness settles in.",
                 lyric: "won't change even when she's 80, and her eyesight gets hazy...",
-                type: 'vision_hangman', hint: "Touch letters to lock VISION. Wrong picks accelerate the hangman.", startHint: "Help her get V I S I O N back.", backgroundColor: '#07131d',
+                type: 'vision_hangman', hint: "Find V, I, S, I, O, N in the maze. Tap the sparkle button near each correct letter. Wrong letters count as mistakes.", startHint: "Find the letters to spell VISION.", backgroundColor: '#07131d',
                 word: 'VISION', mapWidth: 46, mapHeight: 30,
                 customLegend: { '#': '' },
                 map: [
@@ -208,7 +208,7 @@
                 title: "Dream 14: Navy Surf",
                 objective: "Collect 4 surf boosts, dodge wipeouts, then power the shore TV.",
                 lyric: "like the ocean waves to the Navy, girl I'm used to getting wavy...",
-                type: 'surf_runner', target: 'X', outfit: 'surfer', danger: 'W', hint: "Ride with the current lanes to chain boosts. The TV only wakes once your energy is full.", backgroundColor: '#0b4f74', boostGoal: 4, courseWidth: 27, courseHeight: 40, shoreRows: 5, currentBands: 11,
+                type: 'surf_runner', target: 'X', outfit: 'surfer', danger: 'W', hint: "Collect 4 lightning boosts. Move down to surf back for missed boosts. On the beach, move freely to the TV and tap the sparkle button.", backgroundColor: '#0b4f74', boostGoal: 4, courseWidth: 27, courseHeight: 40, shoreRows: 5, currentBands: 11,
                 map: [],
                 worldData: [
                      { x: 13, y: 2, char: 'X', isInteractable: true, trueForm: 'X', display: '📺', type: 'surf_finish' },

@@ -25,6 +25,11 @@ function drawDreamAtmosphere(){
 }
 function drawDreamContactShadow(){
   if(player.outfit==='surfer')return;
-  ctx.save();ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(player.x+player.width/2+2,player.y+player.height-2,player.width*.48,player.width*.15,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='rgba(0,0,0,.17)';ctx.beginPath();ctx.ellipse(player.x+player.width/2,player.y+player.height-2,player.width*.32,player.width*.10,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  const scale=player.scale||1;
+  const cx=player.x+player.width/2, cy=player.y+player.height/2;
+  const footFraction=player.outfit==='normal'?62/64:player.outfit==='car'?120/128:125/128;
+  const footY=cy+(footFraction-.5)*player.height*scale;
+  const rx=player.width*.44*scale, ry=player.width*.12*scale;
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.21)';ctx.beginPath();ctx.ellipse(cx,footY+ry*.35,rx,ry,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.19)';ctx.beginPath();ctx.ellipse(cx,footY+ry*.22,rx*.68,ry*.62,0,0,Math.PI*2);ctx.fill();ctx.restore();
 }

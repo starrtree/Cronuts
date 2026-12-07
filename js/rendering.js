@@ -26,61 +26,27 @@
         }
 
         function drawVisionHangmanHud() {
-            const hudY = canvas.height - 120;
-            const word = game.visionWord || 'VISION';
-
-            ctx.save();
-            ctx.fillStyle = 'rgba(2, 8, 16, 0.72)';
-            ctx.fillRect(16, hudY - 20, canvas.width - 32, 104);
-            ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-            ctx.strokeRect(16, hudY - 20, canvas.width - 32, 104);
-
-            const scaffoldX = 70;
-            const scaffoldY = hudY + 52;
-            ctx.strokeStyle = '#d5e4ff';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(scaffoldX - 30, scaffoldY);
-            ctx.lineTo(scaffoldX + 40, scaffoldY);
-            ctx.moveTo(scaffoldX - 5, scaffoldY);
-            ctx.lineTo(scaffoldX - 5, scaffoldY - 70);
-            ctx.lineTo(scaffoldX + 32, scaffoldY - 70);
-            ctx.lineTo(scaffoldX + 32, scaffoldY - 55);
-            ctx.stroke();
-
-            const mistakes = game.visionMistakes;
-            if (mistakes >= 1) { ctx.beginPath(); ctx.arc(scaffoldX + 32, scaffoldY - 44, 10, 0, Math.PI * 2); ctx.stroke(); }
-            if (mistakes >= 2) { ctx.beginPath(); ctx.moveTo(scaffoldX + 32, scaffoldY - 34); ctx.lineTo(scaffoldX + 32, scaffoldY - 2); ctx.stroke(); }
-            if (mistakes >= 3) { ctx.beginPath(); ctx.moveTo(scaffoldX + 32, scaffoldY - 24); ctx.lineTo(scaffoldX + 14, scaffoldY - 12); ctx.stroke(); }
-            if (mistakes >= 4) { ctx.beginPath(); ctx.moveTo(scaffoldX + 32, scaffoldY - 24); ctx.lineTo(scaffoldX + 50, scaffoldY - 12); ctx.stroke(); }
-            if (mistakes >= 5) { ctx.beginPath(); ctx.moveTo(scaffoldX + 32, scaffoldY - 2); ctx.lineTo(scaffoldX + 18, scaffoldY + 20); ctx.stroke(); }
-            if (mistakes >= 6) { ctx.beginPath(); ctx.moveTo(scaffoldX + 32, scaffoldY - 2); ctx.lineTo(scaffoldX + 46, scaffoldY + 20); ctx.stroke(); }
-
-            const gap = 42;
-            const startX = (canvas.width / 2) - (((word.length - 1) * gap) / 2);
-            ctx.textAlign = 'center';
-            for (let i = 0; i < word.length; i++) {
-                const x = startX + (i * gap);
-                ctx.strokeStyle = '#f2f7ff';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(x - 14, hudY + 34);
-                ctx.lineTo(x + 14, hudY + 34);
-                ctx.stroke();
-
-                if (game.visionSlots[i]) {
-                    ctx.fillStyle = '#59f48a';
-                    ctx.font = 'bold 28px Inter';
-                    ctx.fillText(word[i], x, hudY + 12);
-                }
+            const word=game.visionWord||'VISION', mistakes=game.visionMistakes;
+            const w=Math.min(360,canvas.width-20), scale=w/360;
+            const y=canvas.height<420?95:118;
+            ctx.save();ctx.translate((canvas.width-w)/2,y);ctx.scale(scale,scale);
+            ctx.fillStyle='rgba(2,8,16,.88)';ctx.fillRect(0,0,360,76);
+            ctx.strokeStyle='rgba(255,255,255,.2)';ctx.strokeRect(.5,.5,359,75);
+            ctx.strokeStyle='#d5e4ff';ctx.lineWidth=2;ctx.beginPath();
+            ctx.moveTo(10,64);ctx.lineTo(65,64);ctx.moveTo(20,64);ctx.lineTo(20,9);ctx.lineTo(48,9);ctx.lineTo(48,20);ctx.stroke();
+            if(mistakes>=1){ctx.beginPath();ctx.arc(48,26,6,0,Math.PI*2);ctx.stroke();}
+            if(mistakes>=2){ctx.beginPath();ctx.moveTo(48,32);ctx.lineTo(48,48);ctx.stroke();}
+            if(mistakes>=3){ctx.beginPath();ctx.moveTo(48,36);ctx.lineTo(39,43);ctx.stroke();}
+            if(mistakes>=4){ctx.beginPath();ctx.moveTo(48,36);ctx.lineTo(57,43);ctx.stroke();}
+            if(mistakes>=5){ctx.beginPath();ctx.moveTo(48,48);ctx.lineTo(40,58);ctx.stroke();}
+            if(mistakes>=6){ctx.beginPath();ctx.moveTo(48,48);ctx.lineTo(56,58);ctx.stroke();}
+            ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 13px Inter';ctx.fillStyle='#d5e4ff';ctx.fillText('SPELL VISION',214,13);
+            const gap=Math.min(40,260/word.length),start=214-(word.length-1)*gap/2;
+            for(let i=0;i<word.length;i++){
+                const x=start+i*gap;ctx.strokeStyle='#f2f7ff';ctx.beginPath();ctx.moveTo(x-13,48);ctx.lineTo(x+13,48);ctx.stroke();
+                if(game.visionSlots[i]){ctx.fillStyle='#59f48a';ctx.font='bold 23px Inter';ctx.fillText(word[i],x,35);}
             }
-
-            if (game.visionWrongLetters.length > 0) {
-                ctx.fillStyle = '#ffb347';
-                ctx.font = 'bold 16px Inter';
-                ctx.textAlign = 'right';
-                ctx.fillText(`Misses: ${game.visionWrongLetters.join(' ')}`, canvas.width - 32, hudY + 6);
-            }
+            ctx.font='12px Inter';ctx.fillStyle='#ffb347';ctx.fillText('Mistakes '+mistakes+'/'+game.visionMaxMistakes+(game.visionWrongLetters.length?' · '+game.visionWrongLetters.join(' '):''),214,63,270);
             ctx.restore();
         }
 
@@ -166,11 +132,11 @@
                 ctx.save();
                 ctx.globalAlpha = Math.min(1, progress * 1.5);
                 ctx.fillStyle = "#fff";
-                ctx.font = "bold 80px Inter";
+                ctx.font = "bold "+Math.min(80,Math.max(24,canvas.width/6.4))+"px Inter";
                 ctx.textAlign = "center";
                 ctx.shadowColor = "rgba(0,0,0,0.5)";
                 ctx.shadowBlur = 10;
-                ctx.fillText("AMAZING", canvas.width/2, 200);
+                ctx.fillText("AMAZING", canvas.width/2, Math.min(200,canvas.height*.30),canvas.width-24);
                 ctx.restore();
             }
 
@@ -244,6 +210,15 @@
                         }
                     }
                     
+                    // Checkered finish spans every drivable lane, never a single emoji.
+                    if(level.type==='car_runner' && r===(level.finishRow||2) && obj.char!=='|'){
+                        const n=game.fixedTileSize, cell=n/4;
+                        for(let row=0;row<2;row++)for(let col=0;col<4;col++){
+                            ctx.fillStyle=(row+col)%2===0?'#f5f2e9':'#161820';
+                            ctx.fillRect(obj.x+col*cell,obj.y+n/4+row*cell,cell,cell);
+                        }
+                        continue;
+                    }
                     // Specific Logic for Road Lines
                     if (level.type === 'car_runner' && obj.char === ':') {
                          ctx.fillStyle = "#666";
