@@ -43,7 +43,9 @@
 
         <div id="levelIntro" class="ui-overlay hidden">
             <h1 id="levelTitle"></h1>
+            <div id="dreamLyricCard" aria-label="Song lyric"><div class="lyric-kicker">CRONUTS · A NEW DREAM</div><p id="dreamIntroLyric" aria-live="polite"></p><button id="dreamReplayLyric" type="button" class="dream-replay hidden">♫ Replay lyric</button></div>
             <p id="levelObjective"></p>
+            <p id="dreamIntroHint"></p>
             <p id="levelInstructions" class="instructions">
                 <strong>Move:</strong> Arrows / WASD / Joystick
                 <br><strong>Interact:</strong> E / ✨ (When highlighted)
@@ -55,6 +57,7 @@
         <div id="pauseMenu" class="ui-overlay hidden">
             <h1 style="color: #ffcc00;">Paused</h1>
             <button id="resumeButton" class="menu-button">Resume</button>
+            <button id="restartLevelButton" class="menu-button">Restart Level</button>
             <button id="dreamWardrobePause" class="menu-button dream-wardrobe-button">Dream Closet</button>
             <button id="magicCodeButton" class="menu-button" style="margin-top:10px;">Magic Code</button>
             <button onclick="openLevelSelect()" class="menu-button" style="margin-top:10px; background:#444;">Levels</button>
@@ -104,6 +107,7 @@
     <script src="js/wardrobe.js"></script>
     <script src="js/depth.js"></script>
     <script src="js/player.js"></script>
+    <script src="js/lyrics.js"></script>
     <script src="js/mechanics.js"></script>
     <script src="js/rendering.js"></script>
     <script src="js/main.js"></script>

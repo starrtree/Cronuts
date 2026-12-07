@@ -1,7 +1,12 @@
+        let dreamLoopId=null;
+        function stopDreamLoop(){ if(dreamLoopId!==null) cancelAnimationFrame(dreamLoopId); dreamLoopId=null; }
+        function startDreamLoop(){ stopDreamLoop(); dreamLoopId=requestAnimationFrame(gameLoop); }
         function gameLoop(timestamp) {
+            dreamLoopId=null;
             if (!game.isGameRunning || game.isPaused) return;
-            const dt = timestamp - game.lastTime; game.lastTime = timestamp;
-            update(dt); draw(); requestAnimationFrame(gameLoop);
+            const dt = Math.min(50,Math.max(0,timestamp-game.lastTime)); game.lastTime = timestamp;
+            update(dt); draw();
+            if(game.isGameRunning&&!game.isPaused) dreamLoopId=requestAnimationFrame(gameLoop);
         }
         
         function init() {
@@ -13,11 +18,11 @@
             enterDreamButton.addEventListener('click', () => {
                 document.getElementById('titleScreen').classList.add('hidden');
                 cancelAnimationFrame(titleAnimId);
-                loadLevel(0); // Load level 1 explicitly when entering
-                startGame();
+                loadLevel(0); // Show lyric and hint before the first dream starts.
             });
 
             levelStartButton.onclick = startGame; pauseButton.addEventListener('click', togglePause); menuButton.addEventListener('click', () => { togglePause(); openLevelSelect(); }); resumeButton.addEventListener('click', togglePause);
+            document.getElementById('restartLevelButton').addEventListener('click',()=>loadLevel(game.currentLevel));
             magicCodeButton.addEventListener('click', openMagicCodeModal);
             submitMagicCodeButton.addEventListener('click', submitMagicCode);
             cancelMagicCodeButton.addEventListener('click', closeMagicCodeModal);
@@ -54,6 +59,7 @@
                 }
 
                 if (e.key === 'Enter') {
+                    if(e.target instanceof HTMLButtonElement && e.target!==document.body){return;}
                     e.preventDefault();
                     if (!magicCodeModal.classList.contains('hidden')) { submitMagicCode(); return; }
                     if (!levelIntro.classList.contains('hidden')) { levelStartButton.click(); return; }

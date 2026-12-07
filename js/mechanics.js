@@ -2,6 +2,8 @@
         function loadLevel(levelIndex) {
             if (levelIndex >= levels.length) { winGame(); return; }
             clearGameActions();
+            stopDreamLoop(); stopDreamAudio();
+            clearTimeout(game.levelHintTimer); clearTimeout(game.hintTimer); hintMessage.classList.remove('show');
             game.isGameRunning = false; game.isPaused = false;
             game.isLevelTransitioning = false;
             if (levelIndex !== game.currentLevel) game.persistentWinnerIdx = -1; 
@@ -38,8 +40,10 @@
             game.mindSparksCollected = 0;
             game.mindPortalUnlocked = false;
             
-            player.isSpinning = false; player.invulnerable = false; player.spinTimer = 0;
-            keys.touch = false; keys.dash = false;
+            player.isSpinning = false; player.invulnerable = false; player.spinTimer = 0; player.spinAngle = 0;
+            player.isDashing = false; player.dashCooldown = 0; player.dashDuration = 0;
+            Object.assign(keys,{up:false,down:false,left:false,right:false,touch:false,dash:false,joyActive:false,joyX:0,joyY:0});
+            document.getElementById('stickKnob').style.transform = 'translate(0px,0px)';
 
             // Timer Setup
             if (level.timeLimit) {
@@ -94,6 +98,9 @@
                 game.visionMistakes = 0;
                 game.visionWrongLetters = [];
                 game.visionMatrixSeed = generatedVisionLevel.seed;
+            } else if (level.type === 'car_runner') {
+                const race = buildCrazyDriverLevel(level);
+                map = race.map; levelWorldData = race.worldData;
             } else if (level.type === 'surf_runner') {
                 const generatedSurfLevel = buildSurfRunnerLevel(level);
                 map = generatedSurfLevel.map;
@@ -173,14 +180,15 @@
             } else if (level.type === 'lucid_find' && level.title.includes("Dying for Love")) { game.targetCount = 3; }
 
             if (game.levelHintTimer) clearTimeout(game.levelHintTimer);
-            game.levelHintTimer = setTimeout(() => { showHint(level.hint || "Look for clues in the lyrics!"); }, 5000);
 
             levelIndicator.textContent = `Level ${levelIndex + 1} / ${levels.length}`;
             levelTitle.textContent = level.title; levelObjective.textContent = level.objective; lyricClueBox.textContent = `"${level.lyric}"`;
             levelStartButton.textContent = "Begin Dream";
             levelStartButton.onclick = startGame;
             lyricClueBox.classList.add('hidden'); inventoryBox.classList.add('hidden');
-            levelIntro.classList.remove('hidden'); pauseButton.classList.add('hidden'); menuButton.classList.add('hidden'); pauseMenu.classList.add('hidden'); magicCodeModal.classList.add('hidden'); levelSelectScreen.classList.add('hidden');
+            levelIntro.classList.toggle('hidden', !titleScreen.classList.contains('hidden')); pauseButton.classList.add('hidden'); menuButton.classList.add('hidden'); pauseMenu.classList.add('hidden'); magicCodeModal.classList.add('hidden'); levelSelectScreen.classList.add('hidden');
+            prepareDreamIntro(levelIndex, titleScreen.classList.contains('hidden'));
+            draw();
         }
 
         function activateRandomTile() {
@@ -308,6 +316,24 @@
             return { map, worldData, seed };
         }
 
+        function buildCrazyDriverLevel(level) {
+            const width = 17, height = level.courseHeight || 48, finishRow = level.finishRow || 2;
+            const map = Array.from({length:height},(_,row)=>{
+                const tiles = Array.from({length:width},(_,col)=>col===0||col===width-1?'|':col%4===0?':':'.');
+                if(row===height-3) tiles[10]='P';
+                return tiles.join('');
+            });
+            const traffic = [
+                [2,7,23,'🚘',1.35,2], [6,10,26,'🚔',1.45,6],
+                [10,6,20,'👩🏽‍🍼',1.1,10], [14,12,30,'🚘',1.4,14],
+                [3,24,42,'🙎🏽‍♀️',1.15,3], [7,26,44,'🚘',1.65,11],
+                [11,21,39,'🚔',1.35,7], [14,31,44,'👩🏽‍🍼',1.2,14],
+                [5,15,29,'🚘',1.3,9], [12,35,44,'🚔',1.55,12]
+            ].map(([x,y,end,display,speedMult,endX])=>({x,y,char:'M',display,isMoving:true,speedMult,path:[{x,y},{x:endX,y:end}]}));
+            const cones = [[3,16],[12,19],[8,33],[4,39],[13,40]].map(([x,y])=>({x,y,char:'M',display:'🚧',type:'race_cone'}));
+            return {map,worldData:[...traffic,...cones],finishRow};
+        }
+
         function buildSurfRunnerLevel(level) {
             const width = level.courseWidth || 23;
             const height = level.courseHeight || 34;
@@ -335,6 +361,7 @@
         }
 
         function getSurfCurrentAtPosition(level, x, y) {
+            if (y < (level.shoreRows || 4) * game.fixedTileSize) return {x:0,y:0};
             const bands = game.surfCurrentBands;
             if (!bands || bands.length === 0) return { x: 0, y: -0.2 };
             const row = Math.max(0, Math.floor(y / game.fixedTileSize));
@@ -476,15 +503,18 @@
             if (titleAnimId) cancelAnimationFrame(titleAnimId);
 
             levelIntro.classList.add('hidden'); pauseButton.classList.remove('hidden'); menuButton.classList.remove('hidden'); lyricClueBox.classList.remove('hidden'); inventoryBox.classList.remove('hidden');
-            startVisionLevelHint(levels[game.currentLevel]);
-            requestAnimationFrame(gameLoop);
+            const activeLevel=levels[game.currentLevel];
+            startVisionLevelHint(activeLevel);
+            game.levelHintTimer = setTimeout(() => { if(game.isGameRunning && !game.isPaused) showHint(activeLevel.hint || 'Look for clues in the lyrics!'); },5000);
+            playDreamAudio(game.currentLevel, true);
+            startDreamLoop();
         }
         
         function togglePause() {
             if (!game.isGameRunning) return;
             game.isPaused = !game.isPaused;
-            if (game.isPaused) { pauseMenu.classList.remove('hidden'); lyricClueBox.classList.add('hidden'); } 
-            else { pauseMenu.classList.add('hidden'); lyricClueBox.classList.remove('hidden'); game.lastTime = performance.now(); requestAnimationFrame(gameLoop); }
+            if (game.isPaused) { pauseMenu.classList.remove('hidden'); lyricClueBox.classList.add('hidden'); stopDreamLoop(); pauseDreamAudio(); } 
+            else { pauseMenu.classList.add('hidden'); lyricClueBox.classList.remove('hidden'); game.lastTime = performance.now(); resumeDreamAudio(); startDreamLoop(); }
         }
         
         function openLevelSelect() {
@@ -496,7 +526,7 @@
                 else { 
                     if (game.lucidModeUnlocked) btn.classList.add('unlocked-cheat');
                     if (idx === game.currentLevel) btn.classList.add('active'); 
-                    btn.onclick = () => { closeLevelSelect(); loadLevel(idx); startGame(); }; 
+                    btn.onclick = () => { loadLevel(idx); }; 
                 }
                 levelGrid.appendChild(btn);
             });
@@ -569,16 +599,17 @@
         function gameOver(message) {
             clearGameActions();
             if (game.levelHintTimer) clearTimeout(game.levelHintTimer);
-            shakeScreen(10); game.isGameRunning = false;
+            shakeScreen(10); game.isGameRunning = false; stopDreamLoop(); stopDreamAudio();
             levelTitle.textContent = "Nightmare..."; levelObjective.textContent = message || "You got lost in the dream.";
             levelStartButton.textContent = "Try Again";
-            levelStartButton.onclick = () => { loadLevel(game.currentLevel); startGame(); };
+            prepareDreamIntro(game.currentLevel,false);
+            levelStartButton.onclick = () => { loadLevel(game.currentLevel); };
             levelIntro.classList.remove('hidden'); pauseButton.classList.add('hidden'); menuButton.classList.add('hidden'); lyricClueBox.classList.add('hidden'); magicCodeModal.classList.add('hidden');
         }
         
         function winGame() {
             clearGameActions();
-            game.isGameRunning = false; endScreen.classList.remove('hidden'); pauseButton.classList.add('hidden'); menuButton.classList.add('hidden'); lyricClueBox.classList.add('hidden'); magicCodeModal.classList.add('hidden');
+            game.isGameRunning = false; stopDreamLoop(); stopDreamAudio(); endScreen.classList.remove('hidden'); pauseButton.classList.add('hidden'); menuButton.classList.add('hidden'); lyricClueBox.classList.add('hidden'); magicCodeModal.classList.add('hidden');
         }
         
         function startSpinout() {
@@ -698,12 +729,6 @@
                         }
                         return;
                     }
-                }
-                
-                if (level.type === 'car_runner' && obj.char === 'X') {
-                    spawnText(ox, oy-20, "FINISH!", "#00ff00");
-                    nextLevel();
-                    return;
                 }
                 
                 if (level.type === 'ascension' && obj.char === 'X') {
@@ -968,7 +993,7 @@
             }
             if (level.type === 'surf_runner' && game.surfBoostTimer > 0) {
                 currentSpeed *= 1.25;
-                game.surfBoostTimer -= deltaTime;
+                game.surfBoostTimer = Math.max(0,game.surfBoostTimer-deltaTime);
             }
             if (level.title.includes("Astral Rising") && game.astralFreezeTimer > 0) {
                 game.astralFreezeTimer -= deltaTime;
@@ -1003,25 +1028,21 @@
             }
 
             if (level.type === 'surf_runner') {
-                const current = getSurfCurrentAtPosition(level, player.x + (player.width / 2), player.y + player.height);
-                if (keys.joyActive) {
-                    dx = (keys.joyX * moveStep * 0.95) + (current.x * moveStep * 0.7);
-                    dy = (current.y * moveStep * 0.9) + (keys.joyY * moveStep * 0.28);
-                } else {
-                    dx = current.x * moveStep * 0.7;
-                    if (keys.left) dx -= moveStep * 0.95;
-                    if (keys.right) dx += moveStep * 0.95;
-                    dy = current.y * moveStep * 0.9;
-                    if (keys.up) dy -= moveStep * 0.22;
-                    if (keys.down) dy += moveStep * 0.45;
+                const centerX=player.x+player.width/2, centerY=player.y+player.height/2;
+                const shore = centerY < (level.shoreRows || 4)*game.fixedTileSize;
+                const current = getSurfCurrentAtPosition(level,centerX,centerY);
+                const inputX=keys.joyActive?keys.joyX:(Number(keys.right)-Number(keys.left));
+                const inputY=keys.joyActive?keys.joyY:(Number(keys.down)-Number(keys.up));
+                const reverse=inputY>0.08;
+                // On dry sand, no current. Reverse is always positive in water, even during boost.
+                if(shore){dx=inputX*moveStep*.9;dy=inputY*moveStep*.9;}
+                else {
+                    dx=(inputX*.98+current.x*(reverse?.22:.48))*moveStep;
+                    if(reverse) dy=moveStep*(inputY*.68+Math.max(0,-current.y)*.04);
+                    else dy=moveStep*(current.y*.72+inputY*.55-(game.surfBoostTimer>0?.13:0));
                 }
-
-                if (game.surfBoostTimer > 0) {
-                    dy -= moveStep * 0.18;
-                }
-
-                if (Math.random() < (game.surfBoostTimer > 0 ? 0.45 : 0.22)) {
-                    spawnParticles(player.x + player.width / 2, player.y + player.height - 8, 1, "#c9f6ff");
+                if(!shore && Math.random() < (game.surfBoostTimer > 0 ? 0.45 : 0.22)) {
+                    spawnParticles(centerX,player.y+player.height-8,1,"#c9f6ff");
                 }
             }
 
@@ -1034,20 +1055,33 @@
             
             if (level.effect === 'reversed') { dx = -dx; dy = -dy; }
             if (keys.touch) doLucidTouch();
+            if (!game.isGameRunning || game.isLevelTransitioning) return;
             if (keys.dash) { doDash(); keys.dash = false; }
 
+            const previousCenterY = player.y + player.height/2;
             const nextX = player.x + dx; const nextY = player.y + dy;
             if (!isWallCollision(nextX, player.y)) player.x = nextX;
             if (!isWallCollision(player.x, nextY)) player.y = nextY;
             
-            // Ascension Logic (Level 19)
+            // Full-width finish line; crossing with the car center is sufficient.
+            if(level.type==='car_runner'){
+                const lineY=((level.finishRow||2)+.5)*game.fixedTileSize;
+                const centerX=player.x+player.width/2, centerY=player.y+player.height/2;
+                if(previousCenterY>=lineY && centerY<=lineY && centerX>=game.fixedTileSize && centerX< (game.levelMap[0].length-1)*game.fixedTileSize){
+                    showHint('FINISH!');nextLevel();return;
+                }
+                if(game.isLevelTransitioning)return;
+            }
+            // Ascension: clamp movement to the star horizon and use a bounded perspective scale.
             if (level.type === 'ascension') {
-                // Shrink player as they go up
-                const startY = (level.map.length - 2) * game.fixedTileSize;
-                const progress = Math.max(0, (startY - player.y) / (startY)); // 0 to 1
-                player.scale = Math.max(0.1, 2 - (progress * 1.9));
-                
-                // Removed automatic win condition
+                const star=game.worldData.find(o=>o.char==='X');
+                if(star){
+                    const horizonY=star.y+game.fixedTileSize/2+12-player.height/2;
+                    player.y=Math.max(horizonY,player.y);
+                    const startY=(level.map.length-2)*game.fixedTileSize-(player.height-game.fixedTileSize);
+                    const progress=Math.max(0,Math.min(1,(startY-player.y)/Math.max(1,startY-horizonY)));
+                    player.scale=2-progress*1.76;
+                }
             }
 
             updateWorldData(deltaTime);
@@ -1185,6 +1219,7 @@
         }
 
         function paintMindRealityTrail() {
+            const level = levels[game.currentLevel];
             const centerX = player.x + (player.width / 2);
             const centerY = player.y + (player.height / 2);
             const tile = getTileAt(centerX, centerY);
