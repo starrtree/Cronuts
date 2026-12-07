@@ -1,3 +1,65 @@
-/* Cronuts multi-file refactor target.
-   TODO: Move the current inline <style> block from index.html here once the full split is applied.
-   Keeping this file present now makes the repo ready for the staged migration. */
+        body { font-family: 'Inter', sans-serif; margin: 0; background: #111; color: #fff; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; touch-action: none; user-select: none; -webkit-user-select: none; }
+        #gameContainer { position: relative; width: 100vw; height: 100vh; max-width: 800px; max-height: 600px; overflow: hidden; background: #000; box-shadow: 0 0 20px rgba(255, 255, 255, 0.1); }
+        #gameCanvas { display: block; width: 100%; height: 100%; }
+        .ui-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; pointer-events: none; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.7); padding: 20px; box-sizing: border-box; background: rgba(0, 0, 0, 0.85); z-index: 20; }
+        
+        /* Title Screen Specifics */
+        #titleScreen { background: linear-gradient(135deg, #1a0b2e 0%, #000000 100%); pointer-events: auto; }
+        #titleScreen h1 { font-size: 3.5rem; margin: 0; background: linear-gradient(to right, #ff00cc, #3333ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0px 0px 20px rgba(255, 0, 204, 0.3); font-weight: 900; letter-spacing: 2px; }
+        #titleScreen h2 { font-size: 1.2rem; color: #aaa; margin-top: 5px; margin-bottom: 30px; letter-spacing: 4px; text-transform: uppercase; }
+        #titleCanvas { width: 128px; height: 256px; margin-bottom: 30px; image-rendering: pixelated; }
+
+        #hudBar { position: absolute; top: 0; left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 10px; box-sizing: border-box; pointer-events: none; z-index: 10; gap: 5px; }
+        #topRow { display: flex; width: 100%; justify-content: space-between; align-items: center; }
+        #levelIndicator { font-weight: bold; color: #aaa; font-size: 0.9rem; background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 10px; margin-bottom: 2px; }
+        #timerDisplay, #livesDisplay, #moneyDisplay { font-weight: bold; font-size: 1.5rem; display: none; margin-right: 15px; }
+        #timerDisplay { color: #ff4444; text-shadow: 0 0 10px #ff0000; }
+        #livesDisplay { color: #CD853F; text-shadow: 0 0 10px #8B4513; }
+        #moneyDisplay { color: #00ff00; text-shadow: 0 0 10px #006400; }
+        #lyricClueBox { background: rgba(0, 0, 0, 0.6); padding: 8px 15px; border-radius: 20px; font-size: 0.9rem; font-style: italic; color: #ffcc00; backdrop-filter: blur(4px); border: 1px solid rgba(255, 204, 0, 0.2); text-align: center; }
+        #inventoryBox { display: flex; gap: 5px; background: rgba(0,0,0,0.6); padding: 5px 10px; border-radius: 15px; min-height: 30px; backdrop-filter: blur(4px); }
+        #levelIntro { pointer-events: auto; background: linear-gradient(135deg, rgba(20,20,20,0.95), rgba(40,20,60,0.95)); }
+        #levelIntro h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color: #ffcc00; text-shadow: 0 0 10px rgba(255, 204, 0, 0.5); }
+        #levelIntro p { font-size: 1.2rem; color: #eee; margin-bottom: 1.5rem; max-width: 80%; }
+        .instructions { font-size: 0.9rem !important; color: #aaa !important; margin-bottom: 2rem !important; line-height: 1.6; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; }
+        .menu-button { background-color: #6a0dad; color: white; border: none; padding: 1rem 2rem; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; pointer-events: auto; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 0 #4b0082; }
+        .menu-button:hover { background-color: #8a2be2; transform: translateY(-2px); box-shadow: 0 6px 0 #4b0082; }
+        .menu-button:active { transform: translateY(2px); box-shadow: 0 0 0 #4b0082; }
+        #pauseMenu { z-index: 30; }
+        #magicCodeModal { z-index: 35; pointer-events: auto; }
+        #levelSelectScreen { background: rgba(0,0,0,0.95); z-index: 40; padding: 40px; overflow-y: auto; }
+        #levelGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 15px; width: 100%; max-width: 600px; margin-top: 20px; }
+        .level-btn { background: #333; color: #fff; border: 2px solid #555; border-radius: 10px; padding: 15px; font-size: 1.2rem; cursor: pointer; pointer-events: auto; }
+        .level-btn:hover { background: #444; }
+        .level-btn.locked { opacity: 0.3; cursor: not-allowed; border-color: #333; }
+        .level-btn.active { border-color: #ffcc00; color: #ffcc00; }
+        .level-btn.unlocked-cheat { border-color: #00ffff; box-shadow: 0 0 10px #00ffff; }
+        .hud-btn { pointer-events: auto; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); width: 40px; height: 40px; border-radius: 50%; font-size: 1rem; font-weight: bold; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); margin-left: 10px; }
+        #hintMessage { position: absolute; bottom: -60px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.85); padding: 12px 24px; border-radius: 30px; font-size: 1rem; transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 15; white-space: nowrap; border: 1px solid rgba(255,204,0,0.3); color: #ffcc00; }
+        #hintMessage.show { bottom: 100px; }
+        #mobileControls { position: absolute; bottom: 20px; left: 20px; width: calc(100% - 40px); height: 140px; justify-content: space-between; align-items: flex-end; z-index: 15; pointer-events: none; display: none; }
+        @media (hover: none) and (pointer: coarse), (max-width: 768px) { #mobileControls { display: flex; } #hintMessage.show { bottom: 180px; } }
+        #analogStick { width: 120px; height: 120px; background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 50%; position: relative; pointer-events: auto; backdrop-filter: blur(4px); }
+        #stickKnob { width: 50px; height: 50px; background: rgba(255, 204, 0, 0.8); border-radius: 50%; position: absolute; top: 35px; left: 35px; box-shadow: 0 0 10px rgba(255, 204, 0, 0.5); pointer-events: none; transition: transform 0.1s; }
+        .action-group { display: flex; gap: 20px; align-items: center; padding-bottom: 10px; }
+        .round-btn { width: 70px; height: 70px; border-radius: 50%; font-size: 1.8rem; pointer-events: auto; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        #dashButton { border: 2px solid rgba(0, 255, 255, 0.5); color: #00ffff; background: rgba(0,0,0,0.3); }
+        #lucidTouchButton { width: 80px; height: 80px; border: 2px solid rgba(255, 204, 0, 0.5); color: #ffcc00; background: rgba(0,0,0,0.3); font-size: 2.2rem; }
+        .round-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.2); }
+        .menu-input { width: min(320px, 80vw); padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; font-size: 1.1rem; text-align: center; letter-spacing: 2px; text-transform: lowercase; outline: none; pointer-events: auto; }
+        .menu-input:focus { border-color: rgba(255, 204, 0, 0.8); box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.15); }
+        .hidden { display: none !important; }
+
+/* Dream Closet and pixel depth */
+#gameCanvas,#titleCanvas,.dream-skin canvas { image-rendering:pixelated; }
+#dreamWardrobe {z-index:55;pointer-events:auto;background:radial-gradient(ellipse at top,#352348,#11101c 70%);justify-content:flex-start;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:clamp(12px,3vw,24px);gap:10px;}
+#dreamWardrobe h1{margin:0;font-size:clamp(1.4rem,4vw,2.1rem);color:#f4d6a2;letter-spacing:2px}
+#dreamWardrobe p{margin:0;color:#c5b7d4;font-size:.8rem}
+#dreamWardrobeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,640px);}
+.dream-skin{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;background:#211b31;border:1px solid #51445e;border-radius:9px;color:#eee;font:600 .72rem Inter,sans-serif;cursor:pointer;}
+.dream-skin canvas{width:auto;height:clamp(42px,12vh,94px);max-width:100%;object-fit:contain;}
+.dream-skin[aria-pressed=true]{border-color:#ffd27b;box-shadow:inset 0 0 0 1px #ffd27b,0 0 12px #e9a95735;color:#ffd27b;background:#382b40;}
+.dream-skin:focus-visible,#dreamWardrobe button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.dream-wardrobe-button{margin-top:10px;background:#30243e;color:#f4d6a2;font-size:.85rem;padding:.65rem 1.2rem;box-shadow:0 3px 0 #1b1327;}
+#dreamWardrobeClose{font-size:.85rem;padding:.6rem 1.4rem;flex-shrink:0;}
+@media(max-width:420px){#dreamWardrobeGrid{grid-template-columns:repeat(2,minmax(0,1fr));}.dream-skin canvas{height:60px;}#titleScreen h1{font-size:2.4rem;}}
