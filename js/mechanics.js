@@ -1219,6 +1219,7 @@
         }
 
         function paintMindRealityTrail() {
+            const level = levels[game.currentLevel];
             const centerX = player.x + (player.width / 2);
             const centerY = player.y + (player.height / 2);
             const tile = getTileAt(centerX, centerY);

@@ -14,7 +14,7 @@ function stopDreamAudio(){
   dreamAudioToken++;
   if(dreamAudioFrame!==null)cancelAnimationFrame(dreamAudioFrame);
   dreamAudioFrame=null;
-  if(dreamAudio)dreamAudio.pause();
+  if(dreamAudio){dreamAudio.pause();dreamAudio.muted=false;}
   dreamAudioSegment=null;dreamAudioLoop=false;
 }
 function pauseDreamAudio(){
@@ -40,7 +40,14 @@ function tickDreamAudio(){
 function playDreamAudio(index,loop){
   stopDreamAudio();
   const s=dreamSegment(index);if(!s)return;
-  if(!dreamAudio){dreamAudio=new Audio();dreamAudio.preload='auto';}
+  if(!dreamAudio){
+    dreamAudio=new Audio();dreamAudio.preload='auto';
+    dreamAudio.addEventListener('ended',()=>{
+      if(!dreamAudioSegment||!dreamAudioLoop)return;
+      dreamAudio.currentTime=dreamAudioSegment.loopStart;
+      resumeDreamAudio();
+    });
+  }
   const absolute=new URL(DREAM_AUDIO_CONFIG.trackSrc,document.baseURI).href;
   if(dreamAudio.src!==absolute)dreamAudio.src=absolute;
   const loopStart=Number.isFinite(s.loopStart)&&s.loopStart>=0&&s.loopStart<s.end?s.loopStart:s.start;
@@ -49,12 +56,14 @@ function playDreamAudio(index,loop){
   const seekAndPlay=()=>{
     if(token!==dreamAudioToken)return;
     try{dreamAudio.currentTime=loop?loopStart:s.start;}catch(_){}
+    dreamAudio.muted=false;
     dreamAudio.play().then(()=>{if(token===dreamAudioToken)dreamAudioFrame=requestAnimationFrame(tickDreamAudio);}).catch(()=>{});
   };
   if(dreamAudio.readyState>=1)seekAndPlay();
   else {
     dreamAudio.addEventListener('loadedmetadata',seekAndPlay,{once:true});
-    // Start the media request during the user's gesture on Safari.
+    // Unlock audio during a user gesture without playing an unrelated portion of the track.
+    dreamAudio.muted=true;
     dreamAudio.play().catch(()=>{});
   }
 }
